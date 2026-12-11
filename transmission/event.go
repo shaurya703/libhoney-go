@@ -109,9 +109,12 @@ func (m marshallableMap) MarshalJSON() ([]byte, error) {
 				out.WriteByte(',')
 			}
 
-			out.WriteByte('"')
-			out.Write([]byte(k))
-			out.WriteByte('"')
+			// Quote and escape the key so it stays valid JSON.
+			key, err := json.Marshal(k)
+			if err != nil {
+				return nil, err
+			}
+			out.Write(key)
 			out.WriteByte(':')
 			out.Write(b)
 		}

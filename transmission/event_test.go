@@ -11,6 +11,28 @@ import (
 	"github.com/vmihailenco/msgpack/v5"
 )
 
+func TestEventMarshalEscapesKeys(t *testing.T) {
+	e := &Event{Data: map[string]interface{}{
+		`a"b`:   1,
+		`c\d`:   2,
+		"e\nf":  3,
+		"plain": 4,
+	}}
+	b, err := json.Marshal(e)
+	testOK(t, err)
+
+	var decoded struct {
+		Data map[string]interface{} `json:"data"`
+	}
+	testOK(t, json.Unmarshal(b, &decoded))
+	testEquals(t, decoded.Data, map[string]interface{}{
+		`a"b`:   float64(1),
+		`c\d`:   float64(2),
+		"e\nf":  float64(3),
+		"plain": float64(4),
+	})
+}
+
 func TestEventMarshal(t *testing.T) {
 	e := &Event{SampleRate: 1}
 	e.Data = map[string]interface{}{
